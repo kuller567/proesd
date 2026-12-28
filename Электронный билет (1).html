@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Мои билеты — Трамвай 2</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --surface: #eceef2;
+      --blue: #0095ff;
+      --text: #16191f;
+      --muted: #7a828e;
+      --border: #e6e9ef;
+      --accent: #1677ff;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      min-height: 100vh;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
+      padding-bottom: 36px;
+    }
+
+    /* Sticky header with light blue gradient */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      background: linear-gradient(180deg, #dceeff 0%, #f5f9ff 100%);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--text);
+      font-size: 22px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .icon-btn:active {
+      background: rgba(0, 0, 0, 0.06);
+      transform: scale(0.94);
+    }
+
+    .header-title {
+      text-align: center;
+      line-height: 1.25;
+    }
+
+    .header-title strong {
+      display: block;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .header-title span {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Ticket Card */
+    .ticket-wrap {
+      padding: 16px 18px 8px;
+    }
+
+    .ticket-top {
+      background: var(--blue);
+      color: #fff;
+      border-radius: 22px 22px 0 0;
+      padding: 28px 20px 30px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .ticket-top h1 {
+      margin: 0;
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+    }
+
+    .ticket-top p {
+      margin: 8px 0 0;
+      font-size: 17px;
+      opacity: 0.96;
+    }
+
+    .perforation {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -6px;
+      display: flex;
+      justify-content: space-evenly;
+      pointer-events: none;
+    }
+
+    .perforation span {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--surface);
+    }
+
+    .ticket-timer {
+      background: var(--surface);
+      border-radius: 0 0 22px 22px;
+      padding: 26px 16px 24px;
+      text-align: center;
+    }
+
+    .timer-label {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+
+    .digits-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .digit-box {
+      width: 44px;
+      height: 60px;
+      background: #fff;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 34px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+      user-select: none;
+    }
+
+    .colon {
+      font-size: 28px;
+      font-weight: 600;
+      color: #555;
+      padding: 0 2px;
+    }
+
+    .units-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      max-width: 340px;
+      margin: 10px auto 0;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .hint {
+      margin-top: 24px;
+      font-size: 15px;
+      color: var(--muted);
+    }
+
+    /* Details Section */
+    .section {
+      padding: 18px 20px 0;
+    }
+
+    .section-title {
+      font-size: 22px;
+      font-weight: 700;
+      margin: 0 0 10px;
+    }
+
+    .detail-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 15px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .detail-icon {
+      width: 24px;
+      height: 24px;
+      flex: 0 0 24px;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
+    .detail-label {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .detail-value {
+      font-size: 19px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    /* Editable fleet number with fixed prefix */
+    .editable {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: baseline;
+      outline: none;
+    }
+
+    .fleet-prefix {
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .fleet-input {
+      width: 7ch;
+      font: inherit;
+      color: inherit;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid var(--accent);
+      outline: none;
+      padding: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Summary Card */
+    .summary-card {
+      margin: 18px 20px 0;
+      background: #f5f6f8;
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    .summary-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 21px;
+      font-weight: 700;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #e2e5ea;
+    }
+
+    .payment-box {
+      margin-top: 14px;
+      background: #fff;
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 18px;
+      font-weight: 500;
+    }
+
+    .card-badge {
+      width: 44px;
+      height: 28px;
+      border-radius: 6px;
+      background: #5b6270;
+      position: relative;
+      display: flex;
+      align-items: center;
+      padding-left: 7px;
+      gap: 2px;
+    }
+
+    .card-badge span {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #f2c94c;
+      opacity: 0.9;
+    }
+
+    /* Toast notification */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translate(-50%, 16px);
+      background: rgba(22, 25, 31, 0.92);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 14px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 50;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    @media (max-width: 370px) {
+      .digit-box {
+        width: 38px;
+        height: 54px;
+        font-size: 28px;
+      }
+      .colon {
+        font-size: 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <button class="icon-btn" id="backBtn" type="button" aria-label="Назад">←</button>
+      <div class="header-title">
+        <strong>Мои билеты</strong>
+        <span>Везде указано местное время</span>
+      </div>
+      <button class="icon-btn" id="resetBtn" type="button" aria-label="Обновить таймер">↻</button>
+    </header>
+
+    <div class="ticket-wrap">
+      <div class="ticket-top">
+        <h1>Трамвай 2</h1>
+        <p>Депо - Красный Ключ</p>
+        <div class="perforation" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+      </div>
+
+      <div class="ticket-timer">
+        <div class="timer-label">Срок действия билета</div>
+        <div class="digits-row" aria-live="off">
+          <div class="digit-box" id="mTens">5</div>
+          <div class="digit-box" id="mOnes">9</div>
+          <div class="colon">:</div>
+          <div class="digit-box" id="sTens">5</div>
+          <div class="digit-box" id="sOnes">9</div>
+          <div class="colon">:</div>
+          <div class="digit-box" id="msTens">9</div>
+          <div class="digit-box" id="msOnes">9</div>
+        </div>
+        <div class="units-row">
+          <span>мин</span>
+          <span>сек</span>
+          <span>мс</span>
+        </div>
+        <div class="hint">Покажите экран контролеру</div>
+      </div>
+    </div>
+
+    <section class="section">
+      <h2 class="section-title">Детали</h2>
+
+      <div class="detail-row">
+        <svg class="detail-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M6 2h9l5 5v15H6V2zm8 1.5V8h4.5L14 3.5z"/>
+        </svg>
+        <div>
+          <div class="detail-label">Серия и номер</div>
+          <div class="detail-value">98 782477</div>
+        </div>
+      </div>
+
+      <div class="detail-row">
+        <svg class="detail-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <rect x="2" y="6" width="20" height="12" rx="3"/>
+        </svg>
+        <div>
+          <div class="detail-label">Регистрационный номер</div>
+          <div class="detail-value" id="regNumberText">ТМ0<span id="regDigits">125</span></div>
+        </div>
+      </div>
+
+      <div class="detail-row">
+        <svg class="detail-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <rect x="3" y="5" width="18" height="14" rx="3"/>
+        </svg>
+        <div>
+          <div class="detail-label">Бортовой номер</div>
+          <div class="detail-value editable" id="fleetNumberRow" tabindex="0" title="Нажмите, чтобы изменить цифры">
+            <span class="fleet-prefix">№</span><span id="fleetDigits">125</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="detail-row">
+        <svg class="detail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/>
+          <circle cx="12" cy="12" r="2"/>
+          <path d="M12 14v7M10 11l-7-2M14 11l7-2"/>
+        </svg>
+        <div>
+          <div class="detail-label">Перевозчик</div>
+          <div class="detail-value">МУП Горэлектротранспорт</div>
+        </div>
+      </div>
+
+      <div class="detail-row">
+        <svg class="detail-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 11H7v-2h4V6h2z"/>
+        </svg>
+        <div>
+          <div class="detail-label">Действует до</div>
+          <div class="detail-value" id="validUntilText">загрузка...</div>
+        </div>
+      </div>
+
+      <div class="detail-row">
+        <svg class="detail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <path d="M8 4v16M8 4l-3 3M8 4l3 3M16 20V4M16 20l-3-3M16 20l3-3"/>
+        </svg>
+        <div>
+          <div class="detail-label">Направление</div>
+          <div class="detail-value">В одну сторону</div>
+        </div>
+      </div>
+
+      <div class="detail-row">
+        <svg class="detail-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <rect x="3" y="5" width="18" height="14" rx="2"/>
+        </svg>
+        <div>
+          <div class="detail-label">Количество билетов</div>
+          <div class="detail-value">1</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="summary-card">
+      <div class="summary-total">
+        <span>Итого</span>
+        <span>46₽</span>
+      </div>
+      <div class="payment-box">
+        <span>Оплата картой</span>
+        <div class="card-badge" aria-hidden="true">
+          <span></span><span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const DURATION_MS = 60 * 60 * 1000;
+    let expiresAt = 0;
+    let toastTimeout = null;
+
+    const els = {
+      mTens: document.getElementById("mTens"),
+      mOnes: document.getElementById("mOnes"),
+      sTens: document.getElementById("sTens"),
+      sOnes: document.getElementById("sOnes"),
+      msTens: document.getElementById("msTens"),
+      msOnes: document.getElementById("msOnes"),
+      validUntilText: document.getElementById("validUntilText"),
+      resetBtn: document.getElementById("resetBtn"),
+      backBtn: document.getElementById("backBtn"),
+      regDigits: document.getElementById("regDigits"),
+      fleetRow: document.getElementById("fleetNumberRow"),
+      fleetDigits: document.getElementById("fleetDigits")
+    };
+
+    function syncRegNumber(digits) {
+      const cleaned = String(digits || "").replace(/\D/g, "");
+      const lastThree = (cleaned || "0").padStart(3, "0").slice(-3);
+      if (els.regDigits) {
+        els.regDigits.textContent = lastThree;
+      }
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      if (!toast) return;
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove("show");
+      }, 2000);
+    }
+
+    function formatValidUntil(date) {
+      const day = date.getDate();
+      const months = [
+        "января", "февраля", "марта", "апреля", "мая", "июня",
+        "июля", "августа", "сентября", "октября", "ноября", "декабря"
+      ];
+      const month = months[date.getMonth()];
+      const year = date.getFullYear();
+      const hours = String(date.getHours()).padStart(2, "0");
+      const minutes = String(date.getMinutes()).padStart(2, "0");
+      return `${day} ${month} ${year} г. до ${hours}:${minutes}`;
+    }
+
+    function startTicketTimer() {
+      const now = Date.now();
+      expiresAt = now + DURATION_MS;
+      els.validUntilText.textContent = formatValidUntil(new Date(expiresAt));
+    }
+
+    function setPair(tensEl, onesEl, value) {
+      const str = String(Math.max(0, value)).padStart(2, "0");
+      tensEl.textContent = str[0];
+      onesEl.textContent = str[1];
+    }
+
+    function tick() {
+      const remaining = Math.max(0, expiresAt - Date.now());
+      const totalSeconds = Math.floor(remaining / 1000);
+      const minutes = Math.floor(totalSeconds / 60);
+      const seconds = totalSeconds % 60;
+      const centiseconds = Math.floor((remaining % 1000) / 10);
+
+      setPair(els.mTens, els.mOnes, Math.min(59, minutes));
+      setPair(els.sTens, els.sOnes, seconds);
+      setPair(els.msTens, els.msOnes, centiseconds);
+
+      requestAnimationFrame(tick);
+    }
+
+    function startEditingFleet() {
+      if (els.fleetRow.querySelector("input")) return;
+
+      const currentDigits = els.fleetDigits.textContent.replace(/\D/g, "") || "125";
+      const prefix = document.createElement("span");
+      prefix.className = "fleet-prefix";
+      prefix.textContent = "№";
+
+      const input = document.createElement("input");
+      input.type = "text";
+      input.inputMode = "numeric";
+      input.className = "fleet-input";
+      input.value = currentDigits;
+      input.setAttribute("aria-label", "Цифры бортового номера");
+
+      let finished = false;
+      const commit = (save) => {
+        if (finished) return;
+        finished = true;
+        const cleaned = input.value.replace(/\D/g, "");
+        const nextDigits = save && cleaned ? cleaned : currentDigits;
+        els.fleetDigits.textContent = nextDigits;
+        syncRegNumber(nextDigits);
+        els.fleetRow.replaceChildren(prefix, els.fleetDigits);
+        if (save && cleaned && cleaned !== currentDigits) {
+          showToast(`Бортовой номер: №${cleaned}`);
+        }
+      };
+
+      input.addEventListener("input", () => {
+        const digitsOnly = input.value.replace(/\D/g, "");
+        if (input.value !== digitsOnly) {
+          input.value = digitsOnly;
+        }
+        syncRegNumber(digitsOnly || currentDigits);
+      });
+
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          commit(true);
+        } else if (e.key === "Escape") {
+          e.preventDefault();
+          commit(false);
+        }
+      });
+
+      input.addEventListener("blur", () => commit(true), { once: true });
+
+      els.fleetRow.replaceChildren(prefix, input);
+      input.focus();
+      input.select();
+    }
+
+    els.fleetRow.addEventListener("click", startEditingFleet);
+    els.fleetRow.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        startEditingFleet();
+      }
+    });
+
+    els.resetBtn.addEventListener("click", () => {
+      startTicketTimer();
+      showToast("Таймер обновлён на 1 час");
+    });
+
+    els.backBtn.addEventListener("click", () => {
+      showToast("Экран списка билетов");
+    });
+
+    startTicketTimer();
+    syncRegNumber(els.fleetDigits.textContent);
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>
